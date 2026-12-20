@@ -5,7 +5,7 @@
 # HTTP:   docker run --rm -p 3000:3000 -e MCP_HTTP=1 -e MCP_HTTP_HOST=0.0.0.0 \
 #           -e MCP_HTTP_ALLOWED_HOSTS=localhost -e MCP_HTTP_TOKEN -e DEPUTY_BASE_URL -e DEPUTY_ACCESS_TOKEN deputy-mcp-server
 
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -14,7 +14,7 @@ COPY scripts/postbuild.mjs scripts/postbuild.mjs
 COPY src src
 RUN npm run build && npm prune --omit=dev --ignore-scripts
 
-FROM node:22-alpine
+FROM node:25-alpine
 LABEL io.modelcontextprotocol.server.name="com.asifrana/deputy" \
       org.opencontainers.image.source="https://github.com/asifrana-com/deputy-mcp-server" \
       org.opencontainers.image.licenses="Apache-2.0" \
