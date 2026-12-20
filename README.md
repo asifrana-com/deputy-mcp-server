@@ -16,9 +16,7 @@ Every roster change is previewed before it's saved. The server is read-only by d
 
 Built and maintained by **Asif Ali Rana**. Need it set up for your business, hosted in your own cloud, or extended? → [asifrana.com/mcp/deputy](https://asifrana.com/mcp/deputy/?utm_source=github&utm_medium=readme&utm_campaign=deputy)
 
-<!-- TODO: record docs/demo.gif (20–40 s) against the mock or a trial install with sample data, then uncomment:
-![Deputy MCP Server demo: finding who can cover an open Saturday shift and assigning it after a preview](docs/demo.gif)
--->
+![Deputy MCP Server demo: the assistant finds who can cover an open Saturday shift, shows the change, and assigns it after you confirm](docs/demo.gif)
 
 ## What you can ask
 
