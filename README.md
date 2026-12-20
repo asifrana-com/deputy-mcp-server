@@ -103,10 +103,11 @@ env = { DEPUTY_BASE_URL = "https://yourbusiness.na.deputy.com", DEPUTY_ACCESS_TO
 <details><summary>Docker</summary>
 
 ```bash
+docker build -t deputy-mcp-server https://github.com/asifrana-com/deputy-mcp-server.git
 docker run -i --rm \
   -e DEPUTY_BASE_URL=https://yourbusiness.na.deputy.com \
   -e DEPUTY_ACCESS_TOKEN \
-  ghcr.io/asifrana-com/deputy-mcp-server
+  deputy-mcp-server
 ```
 </details>
 

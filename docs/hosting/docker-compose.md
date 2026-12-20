@@ -19,8 +19,8 @@ Everyone who has `MCP_HTTP_TOKEN` acts as the Deputy user behind `DEPUTY_ACCESS_
 ```yaml
 services:
   deputy-mcp:
-    image: ghcr.io/asifrana-com/deputy-mcp-server:latest
-    # or build from a clone: build: .
+    build: https://github.com/asifrana-com/deputy-mcp-server.git
+    # or, from a clone of the repo: build: .
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"   # publish on loopback; put a TLS proxy in front for remote use
