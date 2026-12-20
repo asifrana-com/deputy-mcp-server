@@ -12,7 +12,7 @@ Every roster change is previewed before it's saved. The server is read-only by d
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![CI](https://github.com/asifrana-com/deputy-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/asifrana-com/deputy-mcp-server/actions)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.asifrana%2Fdeputy-black)](https://registry.modelcontextprotocol.io)
-[![Glama](https://glama.ai/mcp/servers/GLAMA_ID/badge)](https://glama.ai/mcp/servers/GLAMA_ID)
+[![Glama](https://glama.ai/mcp/servers/asifrana-com/deputy-mcp-server/badge)](https://glama.ai/mcp/servers/asifrana-com/deputy-mcp-server)
 
 Built and maintained by **Asif Ali Rana**. Need it set up for your business, hosted in your own cloud, or extended? → [asifrana.com/mcp/deputy](https://asifrana.com/mcp/deputy/?utm_source=github&utm_medium=readme&utm_campaign=deputy)
 
