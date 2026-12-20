@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/asifrana-com/deputy-mcp-server/security/advisories/new
+    about: Report vulnerabilities privately.
+  - name: Setup or custom work for your business
+    url: https://asifrana.com/mcp/deputy/?utm_source=github&utm_medium=issues&utm_campaign=deputy
+    about: Help with installing, hosting or extending the server.

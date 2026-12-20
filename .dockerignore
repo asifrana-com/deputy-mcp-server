@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+test
+evals
+docs
+scripts
+.github
+.git
+*.mcpb
+.env
+.env.*
+tool-surface.json

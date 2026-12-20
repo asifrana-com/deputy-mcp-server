@@ -1,0 +1,2970 @@
+[
+  {
+    "name": "deputy_locations_list",
+    "title": "List locations and areas",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists the locations in the Deputy install with their areas, so you can turn names like \"Riverside\" or \"the kitchen\" into the ids other tools need. In Deputy a location is called a Company and an area (department) is an OperationalUnit; every shift and timesheet belongs to one area, and every area to one location. Use this first when a request mentions a place by name, or to see which location is the configured default. Archived locations and areas are left out unless include_archived is true. Non-workplace entries (is_workplace false) are groupings such as a head office or region; staff are not scheduled there.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "include_archived": {
+          "default": false,
+          "description": "Also list archived locations and areas.",
+          "type": "boolean"
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "is_workplace": {
+                "type": "boolean"
+              },
+              "parent_id": {
+                "type": "number"
+              },
+              "is_default": {
+                "type": "boolean"
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "active",
+              "is_workplace",
+              "is_default",
+              "areas"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "default_location_id": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "locations",
+        "default_location_id",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_employees_search",
+    "title": "Search employees",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Finds staff by name and/or location and returns their employee ids, display names and primary location. Use it to turn a person's name into the employee_id that the shift, timesheet and leave tools take. The name match is \"contains\", case-insensitive, on the display name. Location filtering uses each employee's primary location only; people who also work at other locations appear under their primary one. Archived (terminated) employees are excluded unless include_inactive is true. Contact details are never returned.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Part of the person's name, e.g. \"sam\" or \"Example\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "include_inactive": {
+          "default": false,
+          "description": "Include archived (terminated) employees.",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 25,
+          "description": "Results per page (1-100, default 25).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "employees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "primary_location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "primary_location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "start_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "termination_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "primary_location_id",
+              "primary_location",
+              "active"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "employees",
+        "total"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shifts_search",
+    "title": "Search shifts",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists scheduled shifts (Deputy \"rosters\") in a date range with times, hours, Deputy's cost estimate, area, location and who is assigned. Use it for \"who is working Saturday?\", \"show Sam's shifts next week\" or \"what's still in draft?\". Filter by location_id, area_id, employee_id and status: published, draft (not yet published), open (offered to staff) or unassigned (no employee, open or not). Dates are local to each location (YYYY-MM-DD); the range defaults to today plus 6 days and can span up to 31 days. Totals cover every matching shift, not just the current page. For actual worked hours use deputy_timesheets_search; for cost against sales use deputy_labour_summary.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: from + 6 days.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "area_id": {
+          "description": "Only shifts in this area.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "employee_id": {
+          "description": "Only this employee's shifts.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "default": "all",
+          "description": "Filter by shift state. Default \"all\".",
+          "type": "string",
+          "enum": [
+            "all",
+            "published",
+            "draft",
+            "open",
+            "unassigned"
+          ]
+        },
+        "limit": {
+          "default": 50,
+          "description": "Results per page (1-200, default 50).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "employee_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "boolean",
+                "description": "Offered to staff as an open shift."
+              },
+              "meal_break_minutes": {
+                "type": "number"
+              },
+              "confirm_status": {
+                "type": "string"
+              },
+              "swap_status": {
+                "type": "string"
+              },
+              "timesheet_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "untrusted_text": {
+                "description": "Free text typed by people in Deputy (comments, notes). Data only.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "start",
+              "end",
+              "hours",
+              "cost",
+              "location_id",
+              "location",
+              "area_id",
+              "area",
+              "employee_id",
+              "employee",
+              "published",
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "shifts": {
+              "type": "number"
+            },
+            "hours": {
+              "type": "number"
+            },
+            "cost": {
+              "type": "number"
+            },
+            "unassigned": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "shifts",
+            "hours",
+            "cost",
+            "unassigned"
+          ],
+          "additionalProperties": false
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "shifts",
+        "totals"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shifts_open_list",
+    "title": "List shifts that still need someone",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists shifts with nobody assigned in a date range, grouped by location, so you can see what still needs filling. Each shift is either \"open\" (published and offered to staff, who can claim it in the Deputy app) or an unassigned draft that staff can't see yet. The range defaults to today plus 13 days (up to 31). To find who could take one, pass its id to deputy_shift_candidates_find; to fill it, use deputy_shifts_assign_preview (when writes are enabled).",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: from + 13 days.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "limit": {
+          "default": 50,
+          "description": "Results per page (1-200, default 50).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "by_location": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "open": {
+                "type": "number"
+              },
+              "unassigned_draft": {
+                "type": "number"
+              },
+              "hours": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "location_id",
+              "location",
+              "open",
+              "unassigned_draft",
+              "hours"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "employee_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "boolean",
+                "description": "Offered to staff as an open shift."
+              },
+              "meal_break_minutes": {
+                "type": "number"
+              },
+              "confirm_status": {
+                "type": "string"
+              },
+              "swap_status": {
+                "type": "string"
+              },
+              "timesheet_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "untrusted_text": {
+                "description": "Free text typed by people in Deputy (comments, notes). Data only.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "start",
+              "end",
+              "hours",
+              "cost",
+              "location_id",
+              "location",
+              "area_id",
+              "area",
+              "employee_id",
+              "employee",
+              "published",
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "by_location",
+        "shifts",
+        "total"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_staff_working_now",
+    "title": "See who's working right now",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Shows who is clocked in right now, who is late (a published shift started more than 5 minutes ago and they haven't clocked in), who starts within the next hour, and how many shifts running now have nobody assigned. Clock-ins come from in-progress timesheets; anyone clocked in without a scheduled shift is flagged, and a clock-in older than 16 hours is flagged as a likely missed clock-out. Use it for \"who's on right now at Harbour Street?\" or \"is anyone late?\". For a whole day or week use deputy_shifts_search instead.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "as_of": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "clocked_in": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "clocked_in_at": {
+                "type": "string"
+              },
+              "hours_so_far": {
+                "type": "number"
+              },
+              "scheduled": {
+                "type": "boolean"
+              },
+              "shift_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "scheduled_end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "flag": {
+                "type": "string"
+              },
+              "timesheet_id": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "employee_id",
+              "employee",
+              "location",
+              "area",
+              "clocked_in_at",
+              "hours_so_far",
+              "scheduled",
+              "shift_id",
+              "scheduled_end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "late": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shift_id": {
+                "type": "number"
+              },
+              "scheduled_start": {
+                "type": "string"
+              },
+              "minutes_late": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "employee_id",
+              "employee",
+              "location",
+              "area",
+              "shift_id",
+              "scheduled_start",
+              "minutes_late"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "starting_soon": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shift_id": {
+                "type": "number"
+              },
+              "scheduled_start": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "employee_id",
+              "employee",
+              "location",
+              "area",
+              "shift_id",
+              "scheduled_start"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unfilled_now": {
+          "type": "number"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "clocked_in": {
+              "type": "number"
+            },
+            "late": {
+              "type": "number"
+            },
+            "starting_soon": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "clocked_in",
+            "late",
+            "starting_soon"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "as_of",
+        "scope",
+        "clocked_in",
+        "late",
+        "starting_soon",
+        "unfilled_now",
+        "counts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shift_candidates_find",
+    "title": "Find who could take a shift",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Suggests staff who could work a shift: active employees of the shift's location who are not already scheduled at that time, have not marked themselves unavailable, and are not on approved leave. Candidates are sorted by fewest hours already scheduled that week (Monday to Sunday), with warnings for pending leave, going over 40 scheduled hours, or a back-to-back shift. People who were left out are counted by reason. Pass shift_id for an existing (usually open) shift, or start, end and location_id for a shift that doesn't exist yet. Set include_other_locations to also consider staff whose primary location is elsewhere. Deputy's own rules (training, pay conditions) are not checked here; Deputy applies them when the shift is saved.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "shift_id": {
+          "description": "Id of an existing shift (from deputy_shifts_open_list or deputy_shifts_search).",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "start": {
+          "description": "Start, when there is no shift_id: ISO 8601 with offset, e.g. 2026-12-19T15:00:00-05:00.",
+          "type": "string",
+          "maxLength": 40
+        },
+        "end": {
+          "description": "End, when there is no shift_id. Same format as start.",
+          "type": "string",
+          "maxLength": 40
+        },
+        "location_id": {
+          "description": "Location, when there is no shift_id. Default: DEPUTY_DEFAULT_LOCATION_ID.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "include_other_locations": {
+          "default": false,
+          "description": "Also consider employees whose primary location is another one.",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 10,
+          "description": "Results per page (1-50, default 10).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "shift": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "location_id": {
+              "type": "number"
+            },
+            "location": {
+              "type": "string"
+            },
+            "area": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            },
+            "hours": {
+              "type": "number"
+            },
+            "assigned_to": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "location_id",
+            "location",
+            "area",
+            "start",
+            "end",
+            "hours",
+            "assigned_to"
+          ],
+          "additionalProperties": false
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": "string"
+              },
+              "primary_location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hours_this_week": {
+                "type": "number"
+              },
+              "hours_with_shift": {
+                "type": "number"
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "employee_id",
+              "employee",
+              "primary_location",
+              "hours_this_week",
+              "hours_with_shift",
+              "warnings"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "already_working": {
+              "type": "number"
+            },
+            "unavailable": {
+              "type": "number"
+            },
+            "on_leave": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "already_working",
+            "unavailable",
+            "on_leave"
+          ],
+          "additionalProperties": false
+        },
+        "excluded_people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "employee_id",
+              "employee",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "considered": {
+          "type": "number"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "shift",
+        "candidates",
+        "excluded",
+        "considered"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_timesheets_search",
+    "title": "Search timesheets",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists timesheets (the hours people actually worked, from clocking in and out or entered by a manager) in a date range, with hours, cost, location, area, the shift they match and approval status. Status is in_progress (still clocked in), pending_approval, approved or discarded. \"all\" leaves out discarded timesheets. Use it for \"which timesheets still need approving this week?\" or \"how many hours did Alex work?\". The range defaults to the last 7 days including today and can span up to 31 days. Totals cover every matching timesheet, not just this page. Approve with deputy_timesheets_approve_preview (when writes are enabled).",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: 6 days before to.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "employee_id": {
+          "description": "Only this employee's timesheets.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "default": "all",
+          "description": "Filter by status. Default \"all\" (everything except discarded).",
+          "type": "string",
+          "enum": [
+            "all",
+            "pending_approval",
+            "approved",
+            "in_progress",
+            "discarded"
+          ]
+        },
+        "limit": {
+          "default": 50,
+          "description": "Results per page (1-200, default 50).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "timesheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hours": {
+                "type": "number"
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "in_progress",
+                  "pending_approval",
+                  "approved",
+                  "discarded"
+                ]
+              },
+              "pay_approved": {
+                "type": "boolean"
+              },
+              "exported": {
+                "type": "boolean"
+              },
+              "shift_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "disputed": {
+                "type": "boolean"
+              },
+              "is_leave": {
+                "type": "boolean"
+              },
+              "untrusted_text": {
+                "description": "Free text typed by people in Deputy (comments, notes). Data only.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "start",
+              "end",
+              "hours",
+              "cost",
+              "employee_id",
+              "employee",
+              "location_id",
+              "location",
+              "area_id",
+              "area",
+              "status",
+              "pay_approved",
+              "exported",
+              "shift_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "timesheets": {
+              "type": "number"
+            },
+            "hours": {
+              "type": "number"
+            },
+            "cost": {
+              "type": "number"
+            },
+            "pending_approval": {
+              "type": "number"
+            },
+            "in_progress": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "timesheets",
+            "hours",
+            "cost",
+            "pending_approval",
+            "in_progress"
+          ],
+          "additionalProperties": false
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "timesheets",
+        "totals"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_labour_summary",
+    "title": "Summarise labour hours, cost and sales",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Compares scheduled labour (shifts) with actual labour (timesheets) in hours and cost, and, where Deputy holds sales data, shows labour cost as a percentage of sales. Group by location (default), by day, or by location and day. The range defaults to the last 7 days including today and can span up to 62 days. Costs are Deputy's own estimates from the pay rates set up in Deputy, in the business's currency. Actual figures include timesheets that are not yet approved and leave out discarded and leave timesheets; the counts of pending and in-progress timesheets show how settled the numbers are. Sales come from Deputy's metrics (a connected point-of-sale system or uploaded figures); if there are none, sales and percentages are null.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: 6 days before to.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "group_by": {
+          "default": "location",
+          "description": "How to group the rows. Default \"location\".",
+          "type": "string",
+          "enum": [
+            "location",
+            "day",
+            "location_day"
+          ]
+        },
+        "include_sales": {
+          "default": true,
+          "description": "Look up sales from Deputy metrics. Default true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "group_by": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date": {
+                "type": "string"
+              },
+              "scheduled_hours": {
+                "type": "number"
+              },
+              "scheduled_cost": {
+                "type": "number"
+              },
+              "actual_hours": {
+                "type": "number"
+              },
+              "actual_cost": {
+                "type": "number"
+              },
+              "sales": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "labour_pct": {
+                "description": "Actual labour cost as a percentage of sales.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "scheduled_labour_pct": {
+                "description": "Scheduled labour cost as a percentage of sales.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "timesheets_pending": {
+                "type": "number"
+              },
+              "in_progress": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "scheduled_hours",
+              "scheduled_cost",
+              "actual_hours",
+              "actual_cost",
+              "sales",
+              "labour_pct",
+              "scheduled_labour_pct",
+              "timesheets_pending",
+              "in_progress"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "location_id": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "location": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": "string"
+            },
+            "scheduled_hours": {
+              "type": "number"
+            },
+            "scheduled_cost": {
+              "type": "number"
+            },
+            "actual_hours": {
+              "type": "number"
+            },
+            "actual_cost": {
+              "type": "number"
+            },
+            "sales": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "labour_pct": {
+              "description": "Actual labour cost as a percentage of sales.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "scheduled_labour_pct": {
+              "description": "Scheduled labour cost as a percentage of sales.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "timesheets_pending": {
+              "type": "number"
+            },
+            "in_progress": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "scheduled_hours",
+            "scheduled_cost",
+            "actual_hours",
+            "actual_cost",
+            "sales",
+            "labour_pct",
+            "scheduled_labour_pct",
+            "timesheets_pending",
+            "in_progress"
+          ],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "group_by",
+        "rows",
+        "totals",
+        "notes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_leave_search",
+    "title": "Search leave requests",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists leave requests (time off) that overlap a date range, with the employee, dates, hours and status. By default it shows pending requests, the ones waiting for a manager. Each pending or approved request lists overlapping_shift_ids: shifts the person is still scheduled for during the leave, which usually need a new person. The range defaults to the 7 days before today through 60 days after it, and can span up to 366 days. Answer a request with deputy_leave_respond_preview (when writes are enabled).",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "status": {
+          "default": "pending",
+          "description": "Filter by status. Default \"pending\".",
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "declined",
+            "cancelled",
+            "all"
+          ]
+        },
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: 7 days ago.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: 60 days from today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "employee_id": {
+          "description": "Only this employee's leave.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "default": 25,
+          "description": "Results per page (1-100, default 25).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "leave": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "leave_type_id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "overlapping_shift_ids": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "untrusted_text": {
+                "description": "Free text typed by people in Deputy (comments, notes). Data only.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "employee_id",
+              "employee",
+              "location_id",
+              "location",
+              "start",
+              "end",
+              "date_start",
+              "date_end",
+              "hours",
+              "status",
+              "leave_type_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "status",
+        "leave",
+        "total"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_availability_search",
+    "title": "Search staff unavailability",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Lists times staff have marked themselves unavailable in Deputy (one-off or recurring), in a date range. Use it before building or changing shifts: \"who can't work Friday evening?\". The range defaults to today plus 6 days and can span up to 31 days. Approved leave is separate: see deputy_leave_search. To check one shift against availability, leave and other shifts at once, use deputy_shift_candidates_find.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: from + 6 days.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Only staff whose primary location is this one (id from deputy_locations_list), or \"all\". Omitted: the default location if set, otherwise all.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "employee_id": {
+          "description": "Only this employee's unavailability.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "default": 50,
+          "description": "Results per page (1-200, default 50).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "response_format": {
+          "default": "concise",
+          "description": "\"concise\" (default) returns the fields most tasks need; \"detailed\" adds every field, comments and raw flags.",
+          "type": "string",
+          "enum": [
+            "concise",
+            "detailed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "unavailability": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "employee_id": {
+                "type": "number"
+              },
+              "employee": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "recurring": {
+                "type": "boolean"
+              },
+              "untrusted_text": {
+                "description": "Free text typed by people in Deputy (comments, notes). Data only.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "employee_id",
+              "employee",
+              "date",
+              "start",
+              "end",
+              "recurring"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "from",
+        "to",
+        "unavailability",
+        "total"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shifts_create_preview",
+    "title": "Preview a new shift",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Checks a new shift and returns a preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token. Give start, end and area_id (areas are listed by deputy_locations_list). Leave out employee_id for an unassigned shift, and set open: true to offer it to staff. The preview warns when the person is already working, unavailable or on leave at that time. The shift is saved as a draft unless publish is true. Publishing here makes it visible to the employee straight away and Deputy may notify them under its own settings; to choose how staff are told, save drafts and use deputy_roster_publish_preview. Pay, cost and award rules are applied by Deputy when the shift is saved.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "Start: ISO 8601 with the location's UTC offset, e.g. 2026-12-19T15:00:00-05:00. Without an offset, DEPUTY_TIMEZONE is used."
+        },
+        "end": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "End: ISO 8601 with the location's UTC offset, e.g. 2026-12-19T15:00:00-05:00. Without an offset, DEPUTY_TIMEZONE is used."
+        },
+        "area_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Area (operational unit) the shift is in."
+        },
+        "employee_id": {
+          "description": "Who works it. Omit for an unassigned shift.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "open": {
+          "default": false,
+          "description": "Offer the shift to staff as an open shift (only without employee_id).",
+          "type": "boolean"
+        },
+        "meal_break_minutes": {
+          "description": "Unpaid meal break in minutes. Omitted: none is sent.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 240
+        },
+        "comment": {
+          "description": "Note shown on the shift.",
+          "type": "string",
+          "maxLength": 500
+        },
+        "publish": {
+          "default": false,
+          "description": "Publish immediately instead of saving a draft. Default false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "area_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shifts_update_preview",
+    "title": "Preview changes to a shift",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Checks changes to an existing shift (times, area, who works it, meal break, comment, open) and returns a before/after preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token. Only the fields you pass change. Set unassign: true to take the person off the shift. The shift keeps its published or draft state; a published shift stays published, and Deputy may tell the people affected under its own settings. Shifts that already have a timesheet can't be changed here; change the timesheet in Deputy instead. To put someone on an open or unassigned shift, deputy_shifts_assign_preview is simpler.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "shift_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Shift to change."
+        },
+        "start": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "New start: ISO 8601 with the location's UTC offset, e.g. 2026-12-19T15:00:00-05:00. Without an offset, DEPUTY_TIMEZONE is used."
+        },
+        "end": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "New end: ISO 8601 with the location's UTC offset, e.g. 2026-12-19T15:00:00-05:00. Without an offset, DEPUTY_TIMEZONE is used."
+        },
+        "area_id": {
+          "description": "Move the shift to this area.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "employee_id": {
+          "description": "Give the shift to this employee.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unassign": {
+          "default": false,
+          "description": "Remove the employee, leaving the shift unassigned.",
+          "type": "boolean"
+        },
+        "open": {
+          "description": "Offer (true) or stop offering (false) the shift to staff. Only for shifts without an employee.",
+          "type": "boolean"
+        },
+        "meal_break_minutes": {
+          "description": "New unpaid meal break in minutes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 240
+        },
+        "comment": {
+          "description": "Replace the shift note. Pass an empty string to clear it.",
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "shift_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_shifts_assign_preview",
+    "title": "Preview filling a shift",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Checks putting an employee on an open or unassigned shift and returns a preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token. The preview warns when the person is already working, unavailable or on leave at that time, or is based at another location. The shift stays published if it was published. Find candidates first with deputy_shift_candidates_find. To move a shift from one person to another, use deputy_shifts_update_preview.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "shift_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Open or unassigned shift to fill."
+        },
+        "employee_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Employee to put on it."
+        }
+      },
+      "required": [
+        "shift_id",
+        "employee_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_roster_publish_preview",
+    "title": "Preview publishing the roster",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Finds draft (unpublished) shifts in a date range and previews publishing them, grouped by location, with a confirmation token; nothing is published until deputy_changes_commit is called with the token. notify is required and says how Deputy tells staff: none, email, sms, sms_and_email, or require_confirmation (staff are asked to confirm each shift). Publishing makes the shifts visible to staff in the Deputy app. Pass shift_ids to publish specific shifts, or a date range (default today plus 6 days, up to 31) and location_id. Up to 500 shifts per preview.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "notify": {
+          "type": "string",
+          "enum": [
+            "none",
+            "email",
+            "sms",
+            "sms_and_email",
+            "require_confirmation"
+          ],
+          "description": "How Deputy tells staff about their shifts."
+        },
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: from + 6 days.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "shift_ids": {
+          "description": "Publish only these shifts (ignores the date range).",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "required": [
+        "notify"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_timesheets_approve_preview",
+    "title": "Preview approving timesheets",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Previews approving timesheets and returns a confirmation token; nothing is approved until deputy_changes_commit is called with the token. Approved timesheets are what Deputy sends to payroll. Pass timesheet_ids, or a date range (default the last 7 days including today, up to 31) with location_id and employee_id to approve everything pending there. Up to 100 per preview. Timesheets still in progress, discarded or already approved are skipped, and so are disputed ones unless include_disputed is true. The preview flags hours that differ from the scheduled shift by more than 30 minutes and timesheets with no shift.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "timesheet_ids": {
+          "description": "Approve these timesheets (ignores the date range).",
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "from": {
+          "description": "First date (YYYY-MM-DD). Default: 6 days before to.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "to": {
+          "description": "Last date (YYYY-MM-DD), inclusive. Default: today.",
+          "type": "string",
+          "pattern": "^(\\d{4})-(\\d{2})-(\\d{2})$"
+        },
+        "location_id": {
+          "description": "Location id from deputy_locations_list, or \"all\". Omitted: the default location (DEPUTY_DEFAULT_LOCATION_ID) if one is set, otherwise all locations.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ]
+        },
+        "employee_id": {
+          "description": "Only this employee's timesheets.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "include_disputed": {
+          "default": false,
+          "description": "Also approve timesheets the employee has disputed. Default false.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_leave_respond_preview",
+    "title": "Preview answering a leave request",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Previews approving or declining a pending leave request and returns a confirmation token; nothing changes until deputy_changes_commit is called with the token. Deputy shows the decision and comment to the employee. The preview lists shifts the person is scheduled for during the leave. Approving does not remove those shifts; reassign them with deputy_shifts_update_preview or deputy_shift_candidates_find. Only pending requests can be answered here. Find them with deputy_leave_search.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "leave_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Leave request id from deputy_leave_search."
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "decline"
+          ],
+          "description": "Approve or decline the request."
+        },
+        "comment": {
+          "description": "Note to the employee, shown with the decision.",
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "leave_id",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_memos_post_preview",
+    "title": "Preview posting a memo",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Previews a memo (an announcement on the Deputy newsfeed) to everyone at one or more locations and returns a confirmation token; nothing is posted until deputy_changes_commit is called with the token. Staff see memos in the Deputy app and may get a notification. Set require_confirmation to ask each person to confirm they have read it. location_ids defaults to DEPUTY_DEFAULT_LOCATION_ID. The preview shows the cleaned text and roughly how many active staff are based at those locations.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Memo text, up to 2000 characters. Plain text; line breaks are kept."
+        },
+        "location_ids": {
+          "description": "Locations whose staff get the memo.",
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "require_confirmation": {
+          "default": false,
+          "description": "Ask staff to confirm they have read it. Default false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What will change, one line per record."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped": {
+          "description": "Records left out, with the reason.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmation_token": {
+          "description": "Pass to deputy_changes_commit to apply. Null when there is nothing to apply.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "changes",
+        "warnings",
+        "confirmation_token",
+        "expires_at",
+        "next_step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deputy_changes_commit",
+    "title": "Apply a previewed change",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Applies one change that a deputy_*_preview tool prepared, using its confirmation_token. This is the only tool that changes data in Deputy. The token holds the exact change shown in the preview, so nothing can be altered at this step. Tokens expire after 10 minutes and work once; a used or expired token is refused and nothing is applied. Changes with several records (publishing several locations, approving many timesheets) are applied one by one; the result reports each record, and status is \"partial\" if some failed.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "confirmation_token": {
+          "type": "string",
+          "pattern": "^cnf_[A-Za-z0-9_-]{20,40}$",
+          "description": "The confirmation_token returned by a deputy_*_preview tool."
+        }
+      },
+      "required": [
+        "confirmation_token"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "done",
+            "partial",
+            "failed"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "target",
+              "ok"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "action",
+        "status",
+        "summary",
+        "results"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

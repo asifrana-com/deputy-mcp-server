@@ -1,0 +1,173 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "deputy-mcp-server",
+  "display_name": "Deputy (unofficial)",
+  "version": "0.1.0",
+  "description": "See who's working, labour cost against sales by location, and fill open shifts in Deputy. Read-only by default; every change is previewed.",
+  "long_description": "Unofficial MCP server for Deputy scheduling and time tracking. Ask about shifts, open shifts, who's clocked in or late, timesheets, leave and unavailability, and labour cost against sales for each location. With changes turned on, create, assign and update shifts, publish the roster, approve timesheets, answer leave and post memos; each change is shown as a preview and applied only with its one-time confirmation token. Talks only to your Deputy install. No telemetry. Not affiliated with Deputechnologies Pty Ltd.",
+  "author": {
+    "name": "Asif Ali Rana",
+    "email": "hola@asifrana.com",
+    "url": "https://asifrana.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asifrana-com/deputy-mcp-server"
+  },
+  "homepage": "https://asifrana.com/mcp/deputy/",
+  "documentation": "https://github.com/asifrana-com/deputy-mcp-server#readme",
+  "support": "https://github.com/asifrana-com/deputy-mcp-server/issues",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "keywords": [
+    "deputy",
+    "scheduling",
+    "rostering",
+    "timesheets",
+    "labour cost",
+    "shifts",
+    "multi-location"
+  ],
+  "privacy_policies": [
+    "https://asifrana.com/privacy/"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/index.js"
+      ],
+      "env": {
+        "DEPUTY_BASE_URL": "${user_config.deputy_base_url}",
+        "DEPUTY_ACCESS_TOKEN": "${user_config.deputy_access_token}",
+        "DEPUTY_DEFAULT_LOCATION_ID": "${user_config.default_location_id}",
+        "DEPUTY_TIMEZONE": "${user_config.timezone}",
+        "DEPUTY_ENABLE_WRITES": "${user_config.enable_writes}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "deputy_locations_list",
+      "description": "Lists the locations in the Deputy install with their areas, so you can turn names like \"Riverside\" or \"the kitchen\" into the ids other tools need."
+    },
+    {
+      "name": "deputy_employees_search",
+      "description": "Finds staff by name and/or location and returns their employee ids, display names and primary location."
+    },
+    {
+      "name": "deputy_shifts_search",
+      "description": "Lists scheduled shifts (Deputy \"rosters\") in a date range with times, hours, Deputy's cost estimate, area, location and who is assigned."
+    },
+    {
+      "name": "deputy_shifts_open_list",
+      "description": "Lists shifts with nobody assigned in a date range, grouped by location, so you can see what still needs filling."
+    },
+    {
+      "name": "deputy_staff_working_now",
+      "description": "Shows who is clocked in right now, who is late (a published shift started more than 5 minutes ago and they haven't clocked in), who starts within the next hour, and how many shifts running now have nobody assigned."
+    },
+    {
+      "name": "deputy_shift_candidates_find",
+      "description": "Suggests staff who could work a shift: active employees of the shift's location who are not already scheduled at that time, have not marked themselves unavailable, and are not on approved leave."
+    },
+    {
+      "name": "deputy_timesheets_search",
+      "description": "Lists timesheets (the hours people actually worked, from clocking in and out or entered by a manager) in a date range, with hours, cost, location, area, the shift they match and approval status."
+    },
+    {
+      "name": "deputy_labour_summary",
+      "description": "Compares scheduled labour (shifts) with actual labour (timesheets) in hours and cost, and, where Deputy holds sales data, shows labour cost as a percentage of sales."
+    },
+    {
+      "name": "deputy_leave_search",
+      "description": "Lists leave requests (time off) that overlap a date range, with the employee, dates, hours and status."
+    },
+    {
+      "name": "deputy_availability_search",
+      "description": "Lists times staff have marked themselves unavailable in Deputy (one-off or recurring), in a date range."
+    },
+    {
+      "name": "deputy_shifts_create_preview",
+      "description": "Checks a new shift and returns a preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_shifts_update_preview",
+      "description": "Checks changes to an existing shift (times, area, who works it, meal break, comment, open) and returns a before/after preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_shifts_assign_preview",
+      "description": "Checks putting an employee on an open or unassigned shift and returns a preview plus a confirmation token; nothing is saved until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_roster_publish_preview",
+      "description": "Finds draft (unpublished) shifts in a date range and previews publishing them, grouped by location, with a confirmation token; nothing is published until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_timesheets_approve_preview",
+      "description": "Previews approving timesheets and returns a confirmation token; nothing is approved until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_leave_respond_preview",
+      "description": "Previews approving or declining a pending leave request and returns a confirmation token; nothing changes until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_memos_post_preview",
+      "description": "Previews a memo (an announcement on the Deputy newsfeed) to everyone at one or more locations and returns a confirmation token; nothing is posted until deputy_changes_commit is called with the token."
+    },
+    {
+      "name": "deputy_changes_commit",
+      "description": "Applies one change that a deputy_*_preview tool prepared, using its confirmation_token."
+    }
+  ],
+  "tools_generated": false,
+  "user_config": {
+    "deputy_base_url": {
+      "type": "string",
+      "title": "Deputy install URL",
+      "description": "The start of your Deputy address, e.g. https://yourbusiness.na.deputy.com",
+      "required": true
+    },
+    "deputy_access_token": {
+      "type": "string",
+      "title": "Access token",
+      "description": "Created at <your install>/exec/devapp/oauth_clients. It can do whatever the Deputy user who created it can do.",
+      "required": true,
+      "sensitive": true
+    },
+    "default_location_id": {
+      "type": "string",
+      "title": "Default location id (optional)",
+      "description": "Used when a request doesn't name a location. Leave empty to cover all locations.",
+      "required": false,
+      "default": ""
+    },
+    "timezone": {
+      "type": "string",
+      "title": "Time zone (optional)",
+      "description": "IANA name such as America/New_York, used for 'today' and for times without an offset.",
+      "required": false,
+      "default": ""
+    },
+    "enable_writes": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "description": "Adds tools that create, assign and publish shifts, approve timesheets, answer leave and post memos. Every change is previewed first.",
+      "required": false,
+      "default": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}
