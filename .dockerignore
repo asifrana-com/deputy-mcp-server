@@ -5,6 +5,7 @@ test
 evals
 docs
 scripts
+!scripts/postbuild.mjs
 .github
 .git
 *.mcpb
