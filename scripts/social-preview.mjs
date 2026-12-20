@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const fontDir = process.env.FONT_DIR || '/Volumes/Others/asifrana.com/public/fonts';
+const fontDir = process.env.FONT_DIR;
+if (!fontDir) throw new Error('Set FONT_DIR to a folder with the site fonts (e.g. asifrana.com/public/fonts).');
 const executablePath = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const font = (f) => {
   const p = path.join(fontDir, f);
