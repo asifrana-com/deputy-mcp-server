@@ -4,21 +4,38 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     groups:
+      mcp-sdk:
+        patterns: ['@modelcontextprotocol/*']
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Types follow the oldest supported Node (engines: >=22), not the newest.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     commit-message:
-      prefix: chore
-      include: scope
+      prefix: 'fix(deps)'            # runtime updates ship as a patch release
+      prefix-development: 'chore(deps-dev)'
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
     commit-message:
-      prefix: ci
+      prefix: 'ci'
+
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Stay on an LTS line; move to the next LTS by hand.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     commit-message:
-      prefix: chore
+      prefix: 'chore(docker)'
